@@ -1,0 +1,35 @@
+
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const connectDB = require("./config/db");
+
+const adminRoutes = require("./routes/adminRoutes");
+const resourceRoutes = require("./routes/resourceRoutes");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// MongoDB connection
+connectDB();
+
+// API test route
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "SheSupport API is running successfully"
+  });
+});
+
+// API routes
+app.use("/api/admin", adminRoutes);
+app.use("/api/resources", resourceRoutes);
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`SheSupport server running on port ${PORT}`);
+});

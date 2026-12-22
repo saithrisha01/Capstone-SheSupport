@@ -1,0 +1,120 @@
+
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+function AdminLoginPage() {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "http://localhost:5000/api/admin/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid email or password");
+      }
+
+      if (!data.token) {
+        throw new Error("Authentication token was not received.");
+      }
+
+      localStorage.setItem("adminToken", data.token);
+      navigate("/admin-dashboard");
+
+    } catch (err) {
+      setError(err.message || "Unable to connect to server.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="admin-login-shell">
+
+      <Link to="/" className="admin-login-back">
+        ← Back to Home
+      </Link>
+
+      <div className="admin-login-card">
+
+        <div className="admin-login-icon">🔐</div>
+
+        <p className="admin-login-label">
+          ADMINISTRATION
+        </p>
+
+        <h1>Welcome Back</h1>
+
+        <p className="admin-login-description">
+          Sign in to manage SheSupport resources.
+        </p>
+
+        <form onSubmit={handleLogin} className="admin-login-form">
+
+          <div className="admin-login-field">
+            <label>Email Address</label>
+            <input
+              type="email"
+              placeholder="Enter your admin email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="admin-login-field">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="admin-login-error">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            className="admin-login-button"
+            disabled={loading}
+          >
+            {loading ? "Signing in..." : "Login to Dashboard →"}
+          </button>
+
+        </form>
+
+        <div className="admin-login-divider"></div>
+
+        <p className="admin-login-footer">
+          SheSupport Admin Portal
+        </p>
+
+      </div>
+    </div>
+  );
+}
+
+export default AdminLoginPage;
