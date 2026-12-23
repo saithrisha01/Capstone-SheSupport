@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+const API_URL = "https://capstone-shesupport.onrender.com/api";
+
 function AdminDashboardPage() {
   const navigate = useNavigate();
 
@@ -13,16 +15,22 @@ function AdminDashboardPage() {
 
   const fetchResources = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/resources");
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(`${API_URL}/resources`);
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to load resources.");
+        throw new Error(
+          data.message || "Unable to load resources."
+        );
       }
 
       setResources(data.resources || []);
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to connect to server.");
     } finally {
       setLoading(false);
     }
@@ -46,7 +54,7 @@ function AdminDashboardPage() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/resources/${id}`,
+        `${API_URL}/resources/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -58,12 +66,17 @@ function AdminDashboardPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to delete resource.");
+        throw new Error(
+          data.message || "Unable to delete resource."
+        );
       }
 
       setResources((previous) =>
         previous.filter((item) => item._id !== id)
       );
+
+      alert("Resource deleted successfully!");
+
     } catch (err) {
       alert(err.message);
     }
@@ -76,16 +89,26 @@ function AdminDashboardPage() {
 
   return (
     <div className="admin-dashboard">
-      <header className="dashboard-header">
-        <Link to="/" className="logo">🌸 SheSupport</Link>
 
-        <button onClick={handleLogout} className="logout-btn">
+      <header className="dashboard-header">
+        <Link to="/" className="logo">
+          🌸 SheSupport
+        </Link>
+
+        <button
+          onClick={handleLogout}
+          className="logout-btn"
+        >
           Logout
         </button>
       </header>
 
       <main className="dashboard-content">
-        <p className="small-heading">ADMINISTRATION</p>
+
+        <p className="small-heading">
+          ADMINISTRATION
+        </p>
+
         <h1>Admin Dashboard</h1>
 
         <p className="dashboard-description">
@@ -93,6 +116,7 @@ function AdminDashboardPage() {
         </p>
 
         <div className="dashboard-summary">
+
           <div className="summary-card">
             <span>📚</span>
             <h2>{resources.length}</h2>
@@ -118,46 +142,69 @@ function AdminDashboardPage() {
             </h2>
             <p>Helplines</p>
           </div>
+
         </div>
 
         <div className="dashboard-resource-heading">
+
           <h2>Manage Resources</h2>
+
           <button
             className="add-resource-btn"
-            onClick={() => navigate("/admin-add-resource")}
+            onClick={() =>
+              navigate("/admin-add-resource")
+            }
           >
             + Add Resource
           </button>
+
         </div>
 
-        {loading && <p>Loading resources...</p>}
+        {loading && (
+          <p>Loading resources...</p>
+        )}
 
-        {error && <p className="login-error">{error}</p>}
+        {error && (
+          <p className="login-error">{error}</p>
+        )}
 
         {!loading && !error && resources.length === 0 && (
           <div className="empty-resources">
             <span>🌸</span>
             <h3>No Resources Added Yet</h3>
-            <p>Use Add Resource to create your first resource.</p>
+            <p>
+              Use Add Resource to create your first resource.
+            </p>
           </div>
         )}
 
         <div className="dashboard-resource-list">
+
           {resources.map((resource) => (
-            <article className="dashboard-resource-card" key={resource._id}>
+            <article
+              className="dashboard-resource-card"
+              key={resource._id}
+            >
+
               <div>
+
                 <span className="resource-category-label">
                   {resource.category}
                 </span>
 
                 <h3>{resource.title}</h3>
+
                 <p>{resource.description}</p>
+
               </div>
 
               <div className="dashboard-actions">
+
                 <button
                   onClick={() =>
-                    navigate(`/admin-edit-resource/${resource._id}`)
+                    navigate(
+                      `/admin-edit-resource/${resource._id}`
+                    )
                   }
                   className="edit-btn"
                 >
@@ -165,16 +212,23 @@ function AdminDashboardPage() {
                 </button>
 
                 <button
-                  onClick={() => handleDelete(resource._id)}
+                  onClick={() =>
+                    handleDelete(resource._id)
+                  }
                   className="delete-btn"
                 >
                   Delete
                 </button>
+
               </div>
+
             </article>
           ))}
+
         </div>
+
       </main>
+
     </div>
   );
 }
