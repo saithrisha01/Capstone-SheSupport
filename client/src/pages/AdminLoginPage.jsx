@@ -17,7 +17,8 @@ function AdminLoginPage() {
 
     try {
       const response = await fetch(
-       "https://capstone-shesupport.onrender.com/api/admin/login" {
+        "https://capstone-shesupport.onrender.com/api/admin/login",
+        {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -29,18 +30,24 @@ function AdminLoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Invalid email or password");
+        throw new Error(
+          data.message || "Invalid email or password"
+        );
       }
 
       if (!data.token) {
-        throw new Error("Authentication token was not received.");
+        throw new Error(
+          "Authentication token was not received."
+        );
       }
 
       localStorage.setItem("adminToken", data.token);
       navigate("/admin-dashboard");
 
     } catch (err) {
-      setError(err.message || "Unable to connect to server.");
+      setError(
+        err.message || "Unable to connect to server."
+      );
     } finally {
       setLoading(false);
     }
@@ -67,32 +74,43 @@ function AdminLoginPage() {
           Sign in to manage SheSupport resources.
         </p>
 
-        <form onSubmit={handleLogin} className="admin-login-form">
+        <form
+          onSubmit={handleLogin}
+          className="admin-login-form"
+        >
 
           <div className="admin-login-field">
             <label>Email Address</label>
+
             <input
               type="email"
               placeholder="Enter your admin email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) =>
+                setEmail(event.target.value)
+              }
               required
             />
           </div>
 
           <div className="admin-login-field">
             <label>Password</label>
+
             <input
               type="password"
               placeholder="Enter your password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
               required
             />
           </div>
 
           {error && (
-            <p className="admin-login-error">{error}</p>
+            <p className="admin-login-error">
+              {error}
+            </p>
           )}
 
           <button
@@ -100,7 +118,9 @@ function AdminLoginPage() {
             className="admin-login-button"
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Login to Dashboard →"}
+            {loading
+              ? "Signing in..."
+              : "Login to Dashboard →"}
           </button>
 
         </form>
