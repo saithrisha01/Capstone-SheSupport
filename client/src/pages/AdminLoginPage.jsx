@@ -12,18 +12,22 @@ function AdminLoginPage() {
 
   const handleLogin = async (event) => {
     event.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
       const response = await fetch(
-       https://capstone-shesupport.onrender.com/api/admin/login 
-       {
+        "https://capstone-shesupport.onrender.com/api/admin/login",
+        {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({
+            email: email.trim(),
+            password: password,
+          }),
         }
       );
 
@@ -31,22 +35,25 @@ function AdminLoginPage() {
 
       if (!response.ok) {
         throw new Error(
-          data.message || "Invalid email or password"
+          data.message || "Invalid email or password."
         );
       }
 
       if (!data.token) {
         throw new Error(
-          "Authentication token was not received."
+          "Login token was not received from the server."
         );
       }
 
       localStorage.setItem("adminToken", data.token);
+
       navigate("/admin-dashboard");
 
     } catch (err) {
+      console.error("Admin Login Error:", err);
+
       setError(
-        err.message || "Unable to connect to server."
+        err.message || "Unable to connect to the server."
       );
     } finally {
       setLoading(false);
@@ -62,7 +69,9 @@ function AdminLoginPage() {
 
       <div className="admin-login-card">
 
-        <div className="admin-login-icon">🔐</div>
+        <div className="admin-login-icon">
+          🔐
+        </div>
 
         <p className="admin-login-label">
           ADMINISTRATION
@@ -80,9 +89,13 @@ function AdminLoginPage() {
         >
 
           <div className="admin-login-field">
-            <label>Email Address</label>
+
+            <label htmlFor="admin-email">
+              Email Address
+            </label>
 
             <input
+              id="admin-email"
               type="email"
               placeholder="Enter your admin email"
               value={email}
@@ -91,12 +104,17 @@ function AdminLoginPage() {
               }
               required
             />
+
           </div>
 
           <div className="admin-login-field">
-            <label>Password</label>
+
+            <label htmlFor="admin-password">
+              Password
+            </label>
 
             <input
+              id="admin-password"
               type="password"
               placeholder="Enter your password"
               value={password}
@@ -105,6 +123,7 @@ function AdminLoginPage() {
               }
               required
             />
+
           </div>
 
           {error && (
@@ -132,6 +151,7 @@ function AdminLoginPage() {
         </p>
 
       </div>
+
     </div>
   );
 }
